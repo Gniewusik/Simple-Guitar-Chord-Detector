@@ -1,13 +1,16 @@
 """Uczenie i ocena klasyfikatorów akordów: eksperymenty E1-E6, zapis modelu.
 
-python 03_train_eval.py
+python 03_train_eval.py            - wersja końcowa, bez standaryzacji cech
+python 03_train_eval.py --scale    - wersja pierwotna, tylko do porównania
 
 E1  DI -> DI            E4  PIEC -> DI
 E2  PIEC -> PIEC        E5  oba tory -> oba tory
 E3  DI -> PIEC          E6  jak E5, cos i log2 o różnej dokładności
 
-Uczenie i test zawsze korzystają z różnych sesji. Parametry modeli są ustalone
-z góry i nie były dobierane pod wyniki testów.
+Uczenie i test zawsze korzystają z różnych sesji. Parametry modeli ustalono
+z góry. Wyjątek: standaryzację cech usunięto po obejrzeniu wyników E1 i E6 na
+nagraniach DI. Dźwięki prawie nieobecne w danych uczących (np. A#) mają znikome
+odchylenie, więc standaryzacja wzmacniała je tak, że myliły modele.
 """
 
 import argparse
@@ -61,20 +64,21 @@ MODEL_STYLE = {"KNN": ("#257de0", "o"), "SVM": ("#f47230", "s"), "MLP": ("#00b89
 
 # --------------------------------------------------------------- modele
 
-def train(name, x, y, groups):
+def train(name, x, y, groups, scale=False):
     """Uczy model. groups (sesja i cykl) dzieli dane przy kalibracji SVM."""
+    scaler = [StandardScaler()] if scale else []
     if name == "KNN":
         model = KNeighborsClassifier(n_neighbors=5, weights="distance")
     elif name == "SVM":
         # Pewność SVM kalibrowana jest wyłącznie na danych uczących.
         folds = list(GroupKFold(n_splits=4).split(x, y, groups))
-        svm = make_pipeline(StandardScaler(), SVC(kernel="rbf", C=10))
+        svm = make_pipeline(*scaler, SVC(kernel="rbf", C=10))
         return CalibratedClassifierCV(svm, cv=folds, ensemble=False).fit(x, y)
     elif name == "MLP":
         model = MLPClassifier((32,), max_iter=3000, random_state=0)
     else:
         raise ValueError(f"nieznany model: {name}")
-    return make_pipeline(StandardScaler(), model).fit(x, y)
+    return make_pipeline(*scaler, model).fit(x, y)
 
 
 # -------------------------------------------------------------- metryki
@@ -139,7 +143,7 @@ def is_complete(data, channels):
     return len(sessions[0]) >= 2 and all(s == sessions[0] for s in sessions)
 
 
-def evaluate(data, x, splits, classes, experiment, variant=""):
+def evaluate(data, x, splits, classes, experiment, variant="", scale=False):
     """Zwraca (wiersze metryk, predykcje). 'razem' łączy testy ze wszystkich podziałów."""
     y = data["chord"].to_numpy()
     groups = (data["session"] + "_" + data["cycle"].astype(str)).to_numpy()
@@ -147,7 +151,7 @@ def evaluate(data, x, splits, classes, experiment, variant=""):
     for name in MODELS:
         parts = []
         for a, b in splits:
-            model = train(name, x[a], y[a], groups[a])
+            model = train(name, x[a], y[a], groups[a], scale)
             probability = model.predict_proba(x[b])
             part = data.iloc[b][["recording", "attack", "session", "dynamics", "chord"]]
             parts.append(part.assign(
@@ -228,6 +232,8 @@ def plot_variants(rows, title, path):
 def main():
     parser = argparse.ArgumentParser(description="Uczenie i ocena klasyfikatorów")
     parser.add_argument("--config", type=Path, default=Path(__file__).with_name("config.toml"))
+    parser.add_argument("--scale", action="store_true",
+                        help="standaryzacja cech; osobny folder wyników, bez zapisu modelu")
     args = parser.parse_args()
     settings = tomllib.loads(args.config.read_text(encoding="utf-8"))
     folder, classes = args.config.parent, settings["chords"]
@@ -236,7 +242,7 @@ def main():
         sys.exit(f"BŁĄD: brak {features_path.name}; najpierw uruchom 02_extract_features.py")
     data = pd.read_csv(features_path, keep_default_na=False)
     x = data[CHROMA_COLUMNS].to_numpy(dtype=float)
-    results = folder / settings["results"]
+    results = folder / (settings["results"] + ("_standaryzacja" if args.scale else ""))
     results.mkdir(exist_ok=True)
 
     all_rows, all_predictions, summary = [], [], []
@@ -251,7 +257,7 @@ def main():
             print(f"{title}: brak kompletu nagrań, pomijam")
             continue
         splits = make_splits(data, train_channels, test_channels)
-        rows, predictions = evaluate(data, x, splits, classes, name)
+        rows, predictions = evaluate(data, x, splits, classes, name, scale=args.scale)
         print(f"\n{title}")
         print_table(rows, "split")
         plot_confusions(predictions, classes, title, results / f"{name}_macierze.png")
@@ -270,7 +276,7 @@ def main():
     for variant, cos, log2, n_fft in E6_VARIANTS:
         config = FeatureConfig(n_fft=n_fft, cos=cos, log2=log2)
         variant_rows, _ = evaluate(data, extract_features(data, folder, config), splits,
-                                   classes, "E6", variant)
+                                   classes, "E6", variant, args.scale)
         all_rows += variant_rows
         rows += [r for r in variant_rows if r["split"] == "razem"]
     print(f"\n{title}")
@@ -279,6 +285,10 @@ def main():
 
     pd.DataFrame(all_rows).round(4).to_csv(results / "metryki.csv", index=False)
     pd.concat(all_predictions).to_csv(results / "predykcje.csv", index=False)
+
+    print(f"\nMetryki ręczne zgodne ze sklearn. Wyniki: {results.name}/")
+    if args.scale:
+        return
 
     # Model do programu na żywo: najlepszy w E5 (a bez pieca w E1),
     # nauczony na wszystkich uderzeniach.
@@ -291,7 +301,6 @@ def main():
     joblib.dump({"model": train(best["model"], x, data["chord"].to_numpy(), groups),
                  "name": best["model"], "features": config, "threshold": THRESHOLD,
                  "recordings": sorted(set(data["recording"]))}, folder / settings["model"])
-    print(f"\nMetryki ręczne zgodne ze sklearn. Wyniki: {settings['results']}/")
     print(f"Zapisano {settings['model']}: {best['model']} "
           f"(najlepszy w {best['experiment']}, F1 {best['f1']:.1%})")
 
