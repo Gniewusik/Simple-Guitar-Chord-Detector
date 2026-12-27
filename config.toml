@@ -9,19 +9,19 @@ strokes = 5                     # uderzeń danego akordu w jednym cyklu
 # Jeden wpis = jeden cykl; dynamika kolejnych 5 uderzeń i technika cyklu.
 # "?" = do uzupełnienia
 [[cycles]]
-dynamics = ["?", "?", "?", "?", "?"]
+dynamics = ["cicho", "średnio", "głośno", "średnio", "cicho"]
 technique = "?"
 
 [[cycles]]
-dynamics = ["?", "?", "?", "?", "?"]
+dynamics = ["głośno", "średnio", "cicho", "średnio", "głośno"]
 technique = "?"
 
 [[cycles]]
-dynamics = ["?", "?", "?", "?", "?"]
+dynamics = ["cicho", "średnio", "głośno", "średnio", "cicho"]
 technique = "?"
 
 [[cycles]]
-dynamics = ["?", "?", "?", "?", "?"]
+dynamics = ["głośno", "średnio", "cicho", "średnio", "głośno"]
 technique = "?"
 
 [[recordings]]
