@@ -1,6 +1,8 @@
 # Ustawienia nagrań. Ścieżki liczone są od folderu z tym plikiem.
 
 index = "index.csv"
+features = "features.csv"
+plots = "wykresy"
 error_log = "dziennik.csv"      # kolumny: plik,nr_ataku,powod (plik = id nagrania)
 
 chords = ["C", "G", "D", "A", "E", "Am", "Em", "Dm"]

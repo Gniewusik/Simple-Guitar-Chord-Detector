@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 import numpy as np
+import soundfile as sf
 
 import my_math
 
@@ -84,6 +85,16 @@ def chroma(x, fs, config=FeatureConfig()):
     if total <= 0:
         raise ValueError("brak energii w analizowanym paśmie (cisza)")
     return result / total
+
+
+def extract_features(index, folder, config=FeatureConfig()):
+    """Chroma wszystkich uderzeń z index.csv, w tej samej kolejności: (n, 12)."""
+    result = np.empty((len(index), 12))
+    for path, rows in index.reset_index(drop=True).groupby("file"):
+        x, fs = sf.read(folder / path)
+        for row in rows.itertuples():
+            result[row.Index] = chroma(x[row.start : row.stop], fs, config)
+    return result
 
 
 # ---------------------------------------------------------------- testy
