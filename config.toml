@@ -1,0 +1,49 @@
+# Ustawienia nagrań. Ścieżki liczone są od folderu z tym plikiem.
+
+index = "index.csv"
+error_log = "dziennik.csv"      # kolumny: plik,nr_ataku,powod (plik = id nagrania)
+
+chords = ["C", "G", "D", "A", "E", "Am", "Em", "Dm"]
+strokes = 5                     # uderzeń danego akordu w jednym cyklu
+
+# Jeden wpis = jeden cykl; dynamika kolejnych 5 uderzeń i technika cyklu.
+# "?" = do uzupełnienia
+[[cycles]]
+dynamics = ["?", "?", "?", "?", "?"]
+technique = "?"
+
+[[cycles]]
+dynamics = ["?", "?", "?", "?", "?"]
+technique = "?"
+
+[[cycles]]
+dynamics = ["?", "?", "?", "?", "?"]
+technique = "?"
+
+[[cycles]]
+dynamics = ["?", "?", "?", "?", "?"]
+technique = "?"
+
+[[recordings]]
+id = "D1_DI"
+file = "data/DI_D1.wav"
+session = "D1"
+channel = "DI"
+
+[[recordings]]
+id = "D2_DI"
+file = "data/DI_D2.wav"
+session = "D2"
+channel = "DI"
+
+[[recordings]]
+id = "D1_PIEC"
+file = "data/PIEC_D1.wav"
+session = "D1"
+channel = "PIEC"
+
+[[recordings]]
+id = "D2_PIEC"
+file = "data/PIEC_D2.wav"
+session = "D2"
+channel = "PIEC"
