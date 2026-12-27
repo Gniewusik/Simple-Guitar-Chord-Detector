@@ -30,13 +30,13 @@ technique = "?"
 
 [[recordings]]
 id = "D1_DI"
-file = "data/DI_D1.wav"
+file = "data/DI_D1.flac"
 session = "D1"
 channel = "DI"
 
 [[recordings]]
 id = "D2_DI"
-file = "data/DI_D2.wav"
+file = "data/DI_D2.flac"
 session = "D2"
 channel = "DI"
 
