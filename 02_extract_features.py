@@ -145,6 +145,7 @@ def main():
     config = FeatureConfig(n_fft=args.n_fft, cos=args.cos, log2=args.log2)
     chroma = pd.DataFrame(extract_features(index, folder, config), columns=CHROMA_COLUMNS).round(8)
     features = pd.concat([index, chroma], axis=1)
+    features = features.assign(n_fft=config.n_fft, cos=config.cos, log2=config.log2)
     features.to_csv(folder / settings["features"], index=False)
     print(f"Zapisano {settings['features']}: {len(features)} uderzeń "
           f"(N={config.n_fft}, cos={config.cos}, log2={config.log2})")

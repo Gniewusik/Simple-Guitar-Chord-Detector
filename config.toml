@@ -3,6 +3,8 @@
 index = "index.csv"
 features = "features.csv"
 plots = "wykresy"
+results = "wyniki"
+model = "model.joblib"
 error_log = "dziennik.csv"      # kolumny: plik,nr_ataku,powod (plik = id nagrania)
 
 chords = ["C", "G", "D", "A", "E", "Am", "Em", "Dm"]
