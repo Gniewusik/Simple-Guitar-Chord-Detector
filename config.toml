@@ -1,17 +1,8 @@
-# Ustawienia nagrań. Ścieżki liczone są od folderu z tym plikiem.
-
-index = "index.csv"
-features = "features.csv"
-plots = "wykresy"
-results = "wyniki"
-model = "model.joblib"
-error_log = "dziennik.csv"      # kolumny: plik,nr_ataku,powod (plik = id nagrania)
+# Ustawienia nagrań
 
 chords = ["C", "G", "D", "A", "E", "Am", "Em", "Dm"]
-strokes = 5                     # uderzeń danego akordu w jednym cyklu
 
-# Jeden wpis = jeden cykl; dynamika kolejnych 5 uderzeń i technika cyklu.
-# "?" = do uzupełnienia
+# Jeden wpis = jeden cykl: dynamika 5 uderzeń i technika ("?" = do uzupełnienia)
 [[cycles]]
 dynamics = ["cicho", "średnio", "głośno", "średnio", "cicho"]
 technique = "?"
