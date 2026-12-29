@@ -26,6 +26,12 @@ SCALE = False
 
 
 def train(name, x, y, cycles):
+    """Uczy wybrany model.
+
+    Skrypt: KNN - rozdz. 16.1.1 i 16.2.4 (s. 318, 335),
+    SVM z jądrem RBF - rozdz. 16.2.4 (s. 335),
+    MLP - rozdz. 16.1.2 i 16.5 (s. 320-321, 361-369).
+    """
     if name == "KNN":
         model = KNeighborsClassifier(n_neighbors=5, weights="distance")
     if name == "SVM":
@@ -41,7 +47,10 @@ def train(name, x, y, cycles):
 
 
 def metrics(true, predicted):
-    """Macierz pomyłek (wiersz = zagrany) i ręcznie liczone ACC, precyzja, czułość, F1."""
+    """Macierz pomyłek (wiersz = zagrany) i ręcznie liczone ACC, precyzja, czułość, F1.
+
+    Skrypt: rozdz. 16.2.2, rysunek 16.11 i tabela 16.1 (s. 327-329).
+    """
     matrix = np.zeros((8, 8), dtype=int)
     for t, p in zip(true, predicted):
         matrix[CHORDS.index(t), CHORDS.index(p)] += 1
@@ -59,7 +68,11 @@ def metrics(true, predicted):
 
 
 def experiment(name, x, train_on, test_on):
-    """Uczy na jednej sesji, testuje na drugiej (i odwrotnie)."""
+    """Uczy na jednej sesji, testuje na drugiej (i odwrotnie).
+
+    Skrypt: rozdz. 16.2.6, walidacja krzyżowa K-fold (s. 340);
+    u nas podział jest według sesji, a nie losowy.
+    """
     matrices = {}
     for model_name in MODELS:
         true, predicted, confidence = [], [], []

@@ -1,4 +1,8 @@
-"""Własne cos i log2 (skrypt MeNu, rozdział 14). Test błędów: python my_math.py"""
+"""Własne cos i log2. Test błędów: python my_math.py
+
+Numery rozdziałów, wzorów i stron: skrypt "MeNu - Metody numeryczne",
+T. Twardowski, T. Zieliński, AGH, Zima 2026/27.
+"""
 
 import numpy as np
 
@@ -7,7 +11,10 @@ LN2 = 0.6931471805599453
 
 
 def taylor(t, degree):
-    """cos z szeregu Taylora: 1 - t^2/2! + t^4/4! - ... (wzór 14.4)"""
+    """cos z szeregu Taylora: 1 - t^2/2! + t^4/4! - ...
+
+    Skrypt: rozdz. 14.2, wzór 14.4 i listing 14.3 (s. 277-278).
+    """
     result = 1.0
     term = 1.0
     for k in range(2, degree + 1, 2):
@@ -17,7 +24,10 @@ def taylor(t, degree):
 
 
 def reduce_angle(x):
-    """Zamienia dowolny kąt na kąt z [0, pi/2] i znak cosinusa."""
+    """Zamienia dowolny kąt na kąt z [0, pi/2] i znak cosinusa.
+
+    Skrypt: rozdz. 14.2 (s. 276), wystarczy jedna czwarta okresu.
+    """
     t = np.mod(x, 2 * PI)
     t = np.where(t > PI, 2 * PI - t, t)
     sign = np.where(t > PI / 2, -1, 1)
@@ -26,12 +36,16 @@ def reduce_angle(x):
 
 
 def cos_taylor(x, degree=8):
+    """cos dowolnego kąta z szeregu Taylora. Skrypt: rozdz. 14.2 (s. 277-278)."""
     t, sign = reduce_angle(x)
     return sign * taylor(t, degree)
 
 
 def cos_lut(x, size=256, interpolate=True):
-    """cos z tablicy wartości w size+1 punktach przedziału [0, pi/2]."""
+    """cos z tablicy wartości (LUT) dla przedziału [0, pi/2].
+
+    Skrypt: rozdz. 14.2, listingi 14.1 i 14.2 (s. 276-277).
+    """
     step = PI / 2 / size
     table = taylor(np.arange(size + 2) * step, 20)
     t, sign = reduce_angle(x)
@@ -43,7 +57,10 @@ def cos_lut(x, size=256, interpolate=True):
 
 
 def log2(x, method="pade"):
-    """log2(x) = n + log2(a), gdzie x = a * 2^n i 1 <= a < 2 (wzory 14.35-14.42)."""
+    """log2(x) = n + log2(a), gdzie x = a * 2^n i 1 <= a < 2.
+
+    Skrypt: rozdz. 14.4, wzory 14.35-14.42, listingi 14.8-14.10 (s. 284-287).
+    """
     a = np.array(x, dtype=float)
     n = np.zeros(a.shape)
     while np.any(a >= 2):

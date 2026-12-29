@@ -25,7 +25,13 @@ LOG2 = {
 
 
 def chroma(x, fs, N=16384, cos="lut256", log2="pade"):
-    # okno Hanninga (tabela 14.2)
+    """Zamienia fragment dźwięku na 12 liczb.
+
+    Skrypt: rozdz. 16.2.3, średnie widmo jako cechy (s. 332-333);
+    rozdz. 14.6, okno Hanninga (s. 288); rozdz. 14.4, log2 (s. 284).
+    Podziału na 12 dźwięków (chromy) w skrypcie nie ma.
+    """
+    # okno Hanninga: rozdz. 14.6, tabela 14.2
     i = np.arange(1, N + 1)
     window = 0.5 - 0.5 * COS[cos](2 * np.pi * (i - 0.5) / N)
 
@@ -45,7 +51,7 @@ def chroma(x, fs, N=16384, cos="lut256", log2="pade"):
 
 
 def extract_features(index, **options):
-    """Chroma wszystkich uderzeń z index.csv."""
+    """Chroma wszystkich uderzeń z index.csv. Skrypt: rozdz. 16.2.3, ekstrakcja cech."""
     result = []
     for file, rows in index.groupby("file", sort=False):
         x, fs = sf.read(file)
