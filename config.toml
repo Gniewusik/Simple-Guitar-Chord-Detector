@@ -33,7 +33,7 @@ channel = "DI"
 
 [[recordings]]
 id = "D1_PIEC"
-file = "data/PIEC_D1.wav"
+file = "data/PIEC_D1.flac"
 session = "D1"
 channel = "PIEC"
 
