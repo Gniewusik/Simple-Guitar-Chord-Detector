@@ -1,2 +1,10 @@
 *.wav
 __pycache__/
+*.venv
+index.csv
+.DS_Store
+.vscode/
+features.csv
+index.csv
+model.joblib
+wyniki/
