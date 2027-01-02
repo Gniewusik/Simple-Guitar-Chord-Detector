@@ -55,6 +55,8 @@ for recording in config["recordings"]:
         cycle = i // 40             # 4 cykle x 8 akordów x 5 uderzeń
         chord = i % 40 // 5
         stroke = i % 5
+        if i + 1 in recording.get("skip", []):   # źle zagrane i niepowtórzone
+            continue
         start = attack + fs // 10   # fragment 0,1-1,1 s po ataku
         stop = start + fs
         if np.max(np.abs(x[attack:stop])) > 0.99:

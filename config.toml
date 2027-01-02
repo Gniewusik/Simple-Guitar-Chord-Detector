@@ -42,3 +42,4 @@ id = "D2_PIEC"
 file = "data/PIEC_D2.flac"
 session = "D2"
 channel = "PIEC"
+skip = [31, 32, 33, 34, 35]   # zagrano E zamiast Em
